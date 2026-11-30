@@ -1034,7 +1034,7 @@ def validate_score_range(score: float, field: str = "总分") -> Tuple[bool, str
     except (TypeError, ValueError):
         return False, f"{field}必须是数字"
     if score < SCORE_MIN or score > SCORE_MAX:
-        return False, f"{field}须在 {SCORE_MIN}～{SCORE_MAX} 之间"
+        return False, f"{field}须在 {SCORE_MIN:g}～{SCORE_MAX:g} 之间"
     if abs(round(score, 2) - score) > 1e-9:
         return False, f"{field}最多两位小数"
     return True, ""
