@@ -319,18 +319,22 @@ const AssessmentDetailPage: React.FC = () => {
                   {score.opinion && (
                     <Paragraph style={{ marginBottom: 4, whiteSpace: 'pre-wrap' }}>{score.opinion}</Paragraph>
                   )}
-                  {score.participants && score.participants.length > 0 && (
-                    <div style={{ marginBottom: 4 }}>
-                      <Text type="secondary" style={{ fontSize: 12 }}>参与人分配：</Text>
-                      <Space wrap>
-                        {score.participants.map((p) => (
+                  <div style={{ marginBottom: 4 }}>
+                    <Text type="secondary" style={{ fontSize: 12 }}>分数分配：</Text>
+                    <Space wrap>
+                      {score.participants && score.participants.length > 0 ? (
+                        score.participants.map((p) => (
                           <Tag key={p.user_id} icon={<UserOutlined />}>
                             {p.user_name || `用户#${p.user_id}`}：{p.score} 分
                           </Tag>
-                        ))}
-                      </Space>
-                    </div>
-                  )}
+                        ))
+                      ) : (
+                        <Tag icon={<UserOutlined />}>
+                          {detail.sponsor_name || '主办人'}：{score.total_score} 分（未填参与人，全部计入主办人）
+                        </Tag>
+                      )}
+                    </Space>
+                  </div>
                   <AttachmentList attachments={score.attachments} />
                 </div>
               ),

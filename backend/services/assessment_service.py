@@ -1020,10 +1020,31 @@ def _can_user_appeal(assessment: Assessment, user_id: int) -> bool:
     return user_id in _get_appeal_eligible_user_ids(assessment)
 
 
+# 评分分值范围（2026-11-30 起允许手动输入，不再限定 1/2.5/4/5/10 档位）
+SCORE_MIN = 0.5
+SCORE_MAX = 50.0
+
+
+def validate_score_range(score: float, field: str = "总分") -> Tuple[bool, str]:
+    """校验分值是否在允许范围内（0.5～50，最多两位小数）"""
+    if score is None:
+        return False, f"{field}不能为空"
+    try:
+        score = float(score)
+    except (TypeError, ValueError):
+        return False, f"{field}必须是数字"
+    if score < SCORE_MIN or score > SCORE_MAX:
+        return False, f"{field}须在 {SCORE_MIN}～{SCORE_MAX} 之间"
+    if abs(round(score, 2) - score) > 1e-9:
+        return False, f"{field}最多两位小数"
+    return True, ""
+
+
 def validate_score(total_score: float, participants: list) -> Tuple[bool, str]:
-    """校验评分参数：总分档位 + 参与人分配和"""
-    if total_score not in ScoreTier.TIERS:
-        return False, f"总分必须是以下档位之一：{sorted(ScoreTier.TIERS)}"
+    """校验评分参数：分值范围（0.5～50，支持手动输入）+ 参与人分配和"""
+    ok, msg = validate_score_range(total_score, "总分")
+    if not ok:
+        return False, msg
 
     if participants:
         total_allocated = sum(p["score"] if isinstance(p, dict) else p.score for p in participants)
@@ -2244,8 +2265,9 @@ async def submit_ruling(
     if ruling_action == "adjust":
         if adjusted_score is None:
             raise ValueError("调整分数不能为空")
-        if adjusted_score not in ScoreTier.TIERS:
-            raise ValueError("调整分数必须是档位值：1/5/10/20/30")
+        _ok, _msg = validate_score_range(adjusted_score, "调整分数")
+        if not _ok:
+            raise ValueError(_msg)
         if not comment or not comment.strip():
             raise ValueError("调整分数时必须填写裁定意见")
         adjusted_score = float(adjusted_score)

@@ -25,7 +25,7 @@ interface ParticipantRow {
 }
 
 /**
- * 评分弹窗：总分档位(1/5/10/20/30) + 参与人分配(可选，分配和须等于总分) + 评分理由 + 凭证上传
+ * 评分弹窗：总分（档位快捷选择 或 手动输入 0.5～50）+ 参与人分配(可选，分配和须等于总分) + 评分理由 + 凭证上传
  */
 const ScoreModal: React.FC<Props> = ({ open, assessmentId, workItemTitle, levelLabel, onCancel, onSuccess }) => {
   const [totalScore, setTotalScore] = useState<number | null>(null);
@@ -36,6 +36,7 @@ const ScoreModal: React.FC<Props> = ({ open, assessmentId, workItemTitle, levelL
   const [submitting, setSubmitting] = useState(false);
   const [detailLoading, setDetailLoading] = useState(false);
   const [previousScores, setPreviousScores] = useState<AssessmentScore[]>([]);
+  const [sponsorName, setSponsorName] = useState<string>('');
   const [aiHint, setAiHint] = useState<{ score: number | null; reason?: string | null; basis?: string | null } | null>(null);
   let keySeed = React.useRef(0);
 
@@ -46,12 +47,14 @@ const ScoreModal: React.FC<Props> = ({ open, assessmentId, workItemTitle, levelL
       setParticipants([]);
       setAttachments([]);
       setPreviousScores([]);
+      setSponsorName('');
       userApi.listBrief().then(setUserOptions).catch(() => {});
       // 拉取详情获取历史评分记录
       setDetailLoading(true);
       assessmentApi.detail(assessmentId)
         .then((detail: AssessmentDetail) => {
           setPreviousScores(detail.scores || []);
+          setSponsorName(detail.sponsor_name || '');
           if (detail.ai_status === 'completed') {
             setAiHint({ score: detail.ai_score ?? null, reason: detail.ai_reason, basis: detail.ai_basis });
           } else {
@@ -83,7 +86,11 @@ const ScoreModal: React.FC<Props> = ({ open, assessmentId, workItemTitle, levelL
   const handleSubmit = async () => {
     if (!assessmentId) return;
     if (totalScore === null) {
-      message.warning('请选择总分');
+      message.warning('请选择或输入总分');
+      return;
+    }
+    if (totalScore < 0.5 || totalScore > 50) {
+      message.warning('总分须在 0.5～50 分之间');
       return;
     }
     if (hasParticipants) {
@@ -177,11 +184,11 @@ const ScoreModal: React.FC<Props> = ({ open, assessmentId, workItemTitle, levelL
                         理由：{s.opinion}
                       </div>
                     )}
-                    {s.participants && s.participants.length > 0 && (
-                      <div style={{ marginTop: 4, fontSize: 12, color: '#888' }}>
-                        参与人分配：{s.participants.map((p) => `${p.user_name || '-'}(${p.score}分)`).join('、')}
-                      </div>
-                    )}
+                    <div style={{ marginTop: 4, fontSize: 12, color: '#888' }}>
+                      {s.participants && s.participants.length > 0
+                        ? `分数分配：${s.participants.map((p) => `${p.user_name || '-'} ${p.score} 分`).join('　')}`
+                        : `分数分配：${sponsorName || '主办人'} ${s.total_score} 分（未填参与人，全部计入主办人）`}
+                    </div>
                   </div>
                 ))}
               </Spin>
@@ -225,13 +232,27 @@ const ScoreModal: React.FC<Props> = ({ open, assessmentId, workItemTitle, levelL
         <Text strong>总分</Text>
         <div style={{ marginTop: 8 }}>
           <Radio.Group
-            value={totalScore}
+            value={SCORE_TIERS.includes(totalScore as number) ? totalScore : undefined}
             onChange={(e) => setTotalScore(e.target.value)}
           >
             {SCORE_TIERS.map((t) => (
               <Radio.Button key={t} value={t}>{t} 分</Radio.Button>
             ))}
           </Radio.Group>
+          <Space style={{ marginLeft: 12 }} align="center">
+            <Text type="secondary" style={{ fontSize: 12 }}>手动输入：</Text>
+            <InputNumber
+              style={{ width: 110 }}
+              min={0.5}
+              max={50}
+              step={0.5}
+              precision={2}
+              placeholder="0.5～50"
+              value={totalScore}
+              onChange={(v) => setTotalScore(v ?? null)}
+            />
+            <Text type="secondary" style={{ fontSize: 12 }}>分</Text>
+          </Space>
         </div>
 
         <Divider style={{ margin: '16px 0' }} />

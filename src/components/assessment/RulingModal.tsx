@@ -8,6 +8,7 @@ import {
   message,
   Select,
   Input,
+  InputNumber,
   Divider,
   Alert,
 } from 'antd';
@@ -62,7 +63,11 @@ const RulingModal: React.FC<Props> = ({ open, target, onCancel, onSuccess }) => 
     if (!target) return;
     if (rulingAction === 'adjust') {
       if (adjustedScore === undefined || adjustedScore === null) {
-        message.warning('请选择调整后的分数');
+        message.warning('请选择或输入调整后的分数');
+        return;
+      }
+      if (adjustedScore < 0.5 || adjustedScore > 50) {
+        message.warning('调整分数须在 0.5～50 分之间');
         return;
       }
       if (!comment.trim()) {
@@ -214,10 +219,20 @@ const RulingModal: React.FC<Props> = ({ open, target, onCancel, onSuccess }) => 
                 <Text>调整后分数：</Text>
                 <Select
                   style={{ width: 120 }}
-                  placeholder="选择档位"
-                  value={adjustedScore}
+                  placeholder="档位快捷选择"
+                  value={SCORE_TIERS.includes(adjustedScore as number) ? adjustedScore : undefined}
                   onChange={setAdjustedScore}
                   options={SCORE_TIERS.map((t) => ({ value: t, label: `${t} 分` }))}
+                />
+                <InputNumber
+                  style={{ width: 120 }}
+                  min={0.5}
+                  max={50}
+                  step={0.5}
+                  precision={2}
+                  placeholder="手动输入 0.5～50"
+                  value={adjustedScore}
+                  onChange={(v) => setAdjustedScore(v === null ? undefined : v)}
                 />
               </Space>
             )}
