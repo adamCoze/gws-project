@@ -4,10 +4,11 @@ import { ReloadOutlined, UploadOutlined, ExclamationCircleOutlined, CheckOutline
 import { useNavigate } from 'react-router-dom';
 import type { ColumnsType } from 'antd/es/table';
 import { ASSESSMENT_STATUS_LABELS, ASSESSMENT_STATUS_COLORS } from '../types';
-import type { AssessmentListItem, SupplementRequest, ErrorBonusItem } from '../types';
+import type { AssessmentListItem, SupplementRequest, ErrorBonusItem, AssessmentAttachment } from '../types';
 import { assessmentApi } from '../services/api';
 import { useIsMobile } from '../hooks/useIsMobile';
 import SupplementSubmitModal from '../components/assessment/SupplementSubmitModal';
+import AttachmentUpload from '../components/assessment/AttachmentUpload';
 
 const { Text, Paragraph } = Typography;
 
@@ -51,6 +52,7 @@ const MyAssessmentsPage: React.FC = () => {
   const [appealTarget, setAppealTarget] = useState<AssessmentListItem | null>(null);
   const [appealReason, setAppealReason] = useState('');
   const [appealing, setAppealing] = useState(false);
+  const [appealAttachments, setAppealAttachments] = useState<AssessmentAttachment[]>([]);
   const [noObjectionLoadingId, setNoObjectionLoadingId] = useState<number | null>(null);
   const [form] = Form.useForm();
 
@@ -190,6 +192,7 @@ const MyAssessmentsPage: React.FC = () => {
                 onClick={() => {
                   setAppealTarget(record);
                   setAppealReason('');
+                  setAppealAttachments([]);
                   form.resetFields();
                   setAppealOpen(true);
                 }}
@@ -295,6 +298,7 @@ const MyAssessmentsPage: React.FC = () => {
                       onClick={() => {
                         setAppealTarget(it);
                         setAppealReason('');
+                        setAppealAttachments([]);
                         form.resetFields();
                         setAppealOpen(true);
                       }}
@@ -368,7 +372,10 @@ const MyAssessmentsPage: React.FC = () => {
           }
           setAppealing(true);
           try {
-            await assessmentApi.submitAppeal(appealTarget.id, { reason: appealReason });
+            await assessmentApi.submitAppeal(appealTarget.id, {
+              reason: appealReason,
+              attachments: appealAttachments.length > 0 ? appealAttachments : undefined,
+            });
             message.success('异议已提交');
             setAppealOpen(false);
             fetchData();
@@ -393,6 +400,18 @@ const MyAssessmentsPage: React.FC = () => {
             />
           </Form.Item>
         </Form>
+        <div style={{ marginBottom: 4 }}>
+          <Text strong>异议凭证</Text>
+          <Text type="secondary" style={{ fontSize: 12, marginLeft: 6 }}>
+            可选，支持图片（≤10MB）或文字说明，作为裁定参考
+          </Text>
+        </div>
+        <AttachmentUpload
+          assessmentId={appealTarget?.id || 0}
+          uploadType="appeal"
+          value={appealAttachments}
+          onChange={setAppealAttachments}
+        />
       </Modal>
 
       <Modal

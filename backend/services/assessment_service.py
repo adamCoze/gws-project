@@ -2083,6 +2083,7 @@ async def submit_appeal(
     assessment_id: int,
     user: User,
     reason: str,
+    attachments: Optional[List] = None,
 ) -> AssessmentAppeal:
     """发起异议（主办人或最终层参与人）"""
     result = await db.execute(
@@ -2123,6 +2124,30 @@ async def submit_appeal(
     db.add(appeal)
     await db.flush()
 
+    # 异议凭证（2026-12-01）：图片/文字凭证挂到异议记录上，供 AI 审查与裁定参考
+    saved_att = 0
+    for att in (attachments or []):
+        if not att:
+            continue
+        file_type = (getattr(att, "file_type", None) or "").strip()
+        content = (getattr(att, "content", None) or "").strip()
+        file_path = (getattr(att, "file_path", None) or "").strip()
+        if file_type == "image" and not file_path:
+            continue
+        if file_type != "image" and not content:
+            continue
+        db.add(AssessmentAttachment(
+            assessment_id=assessment.id,
+            type=AttachmentType.appeal.value,
+            appeal_id=appeal.id,
+            uploader_id=user.id,
+            file_type=file_type or "text",
+            file_name=(getattr(att, "file_name", None) or None),
+            file_path=file_path or None,
+            content=content or None,
+        ))
+        saved_att += 1
+
     # 更新考核状态
     prev_status = assessment.status
     assessment.status = AssessmentStatus.appealed.value
@@ -2135,7 +2160,8 @@ async def submit_appeal(
         work_item_id=assessment.work_item_id,
         operator_id=user.id,
         action="appeal",
-        detail=f"发起异议：{reason[:50]}，原状态：{prev_status}",
+        detail=f"发起异议：{reason[:50]}，原状态：{prev_status}"
+               + (f"，附凭证{saved_att}份" if saved_att else ""),
     )
 
     await db.commit()

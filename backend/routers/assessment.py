@@ -571,7 +571,7 @@ async def submit_appeal_api(
 ):
     """发起异议（主办人或最终层参与人）"""
     try:
-        appeal = await submit_appeal(db, id, current_user, data.reason)
+        appeal = await submit_appeal(db, id, current_user, data.reason, attachments=data.attachments)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     return {

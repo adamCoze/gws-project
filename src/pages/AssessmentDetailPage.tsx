@@ -14,6 +14,7 @@ import { assessmentApi } from '../services/api';
 import { useAuth } from '../components/AuthProvider';
 import { useIsMobile } from '../hooks/useIsMobile';
 import AiOpinionCard, { AiNotConfiguredCard } from '../components/assessment/AiOpinionCard';
+import AttachmentUpload from '../components/assessment/AttachmentUpload';
 import { parseRulingResult } from '../components/assessment/RulingModal';
 
 const { Title, Text, Paragraph } = Typography;
@@ -94,6 +95,7 @@ const AssessmentDetailPage: React.FC = () => {
   const [appealOpen, setAppealOpen] = useState(false);
   const [appealReason, setAppealReason] = useState('');
   const [appealing, setAppealing] = useState(false);
+  const [appealAttachments, setAppealAttachments] = useState<AssessmentAttachment[]>([]);
   const [noObjectionLoading, setNoObjectionLoading] = useState(false);
   const [appealForm] = Form.useForm();
 
@@ -105,7 +107,10 @@ const AssessmentDetailPage: React.FC = () => {
     }
     setAppealing(true);
     try {
-      await assessmentApi.submitAppeal(Number(id), { reason: appealReason.trim() });
+      await assessmentApi.submitAppeal(Number(id), {
+        reason: appealReason.trim(),
+        attachments: appealAttachments.length > 0 ? appealAttachments : undefined,
+      });
       message.success('异议已提交');
       setAppealOpen(false);
       setAppealReason('');
@@ -221,7 +226,7 @@ const AssessmentDetailPage: React.FC = () => {
               type="primary"
               danger
               icon={<ExclamationCircleOutlined />}
-              onClick={() => { setAppealOpen(true); setAppealReason(''); appealForm.resetFields(); }}
+              onClick={() => { setAppealOpen(true); setAppealReason(''); setAppealAttachments([]); appealForm.resetFields(); }}
             >
               发起异议
             </Button>
@@ -413,7 +418,7 @@ const AssessmentDetailPage: React.FC = () => {
                     </Text>
                     {appeal.regulator_comment && (
                       <Paragraph style={{ marginBottom: 4 }}>
-                        <Tag color="blue">规管</Tag>
+                        <Tag color="blue">监察</Tag>
                         {appeal.regulator_comment}
                       </Paragraph>
                     )}
@@ -546,6 +551,18 @@ const AssessmentDetailPage: React.FC = () => {
             />
           </Form.Item>
         </Form>
+        <div style={{ marginBottom: 4 }}>
+          <Text strong>异议凭证</Text>
+          <Text type="secondary" style={{ fontSize: 12, marginLeft: 6 }}>
+            可选，支持图片（≤10MB）或文字说明，作为裁定参考
+          </Text>
+        </div>
+        <AttachmentUpload
+          assessmentId={Number(id)}
+          uploadType="appeal"
+          value={appealAttachments}
+          onChange={setAppealAttachments}
+        />
       </Modal>
 
       {/* 补充意见弹窗 */}

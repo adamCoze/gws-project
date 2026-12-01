@@ -328,7 +328,7 @@ const AssessmentManagementPage: React.FC = () => {
       render: (_: any, record: any) => getScoreByLevel(record, 'district'),
     },
     {
-      title: '规管评分',
+      title: '监察评分',
       dataIndex: 'regulator_score',
       key: 'regulator_score',
       width: 90,
@@ -514,7 +514,7 @@ const AssessmentManagementPage: React.FC = () => {
                   <span>{r.department_name || '-'} · {r.district_name || '-'}</span>
                   <span>主办人：{r.sponsor_name || '-'}</span>
                   {r.initiated_at && <span>{dayjs(r.initiated_at).format('YYYY-MM-DD HH:mm')}</span>}
-                  <span>区总 {getScoreByLevel(r, 'district')} · 规管 {getScoreByLevel(r, 'regulator')} · 集团 {getScoreByLevel(r, 'group')}</span>
+                  <span>区总 {getScoreByLevel(r, 'district')} · 监察 {getScoreByLevel(r, 'regulator')} · 集团 {getScoreByLevel(r, 'group')}</span>
                   <span>最终分：<b style={{ color: '#1677ff' }}>{getFinalScore(r)}</b></span>
                   {parts.length > 0 ? (
                     <span>

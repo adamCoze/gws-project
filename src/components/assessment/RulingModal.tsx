@@ -179,7 +179,7 @@ const RulingModal: React.FC<Props> = ({ open, target, onCancel, onSuccess }) => 
                   </Divider>
                   {appeal.regulator_comment && (
                     <Paragraph style={{ fontSize: 13, marginBottom: 4 }}>
-                      <Tag color="blue">规管</Tag>
+                      <Tag color="blue">监察</Tag>
                       {appeal.regulator_comment}
                     </Paragraph>
                   )}

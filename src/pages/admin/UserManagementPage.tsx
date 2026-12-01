@@ -62,7 +62,7 @@ const UserManagementPage: React.FC = () => {
     return { showDept: true, showDistrict: true, deptRequired: true, districtRequired: false };
   }, [selectedRoleLevel]);
 
-  // 副角色可用等级选项：排除规管(6)和集团总监(7)
+  // 副角色可用等级选项：排除监察(6)和集团总监(7)
   // 同等级可配多个（不同部门/区域），允许一人兼任多个部门总监
   const secondaryRoleOptions = useMemo(
     () => ROLE_LEVEL_OPTIONS.filter((opt) => opt.value !== ROLE_LEVEL.REGULATOR && opt.value !== ROLE_LEVEL.GROUP_DIRECTOR),
@@ -515,7 +515,7 @@ const UserManagementPage: React.FC = () => {
                 { value: 'staff', label: '专员' },
                 { value: 'manager', label: '经理' },
                 { value: 'district_manager', label: '区域总监' },
-                { value: 'regulator', label: '规管' },
+                { value: 'regulator', label: '监察' },
                 { value: 'president', label: '总裁' },
                 { value: 'admin', label: '管理员' },
               ]}
