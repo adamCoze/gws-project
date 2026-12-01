@@ -66,8 +66,8 @@ const RulingModal: React.FC<Props> = ({ open, target, onCancel, onSuccess }) => 
         message.warning('请选择或输入调整后的分数');
         return;
       }
-      if (adjustedScore < 0.5 || adjustedScore > 50) {
-        message.warning('调整分数须在 0.5～50 分之间');
+      if (adjustedScore < 0 || adjustedScore > 50) {
+        message.warning('调整分数须在 0～50 分之间');
         return;
       }
       if (!comment.trim()) {
@@ -226,11 +226,11 @@ const RulingModal: React.FC<Props> = ({ open, target, onCancel, onSuccess }) => 
                 />
                 <InputNumber
                   style={{ width: 120 }}
-                  min={0.5}
+                  min={0}
                   max={50}
                   step={0.5}
                   precision={2}
-                  placeholder="手动输入 0.5～50"
+                  placeholder="手动输入 0～50"
                   value={adjustedScore}
                   onChange={(v) => setAdjustedScore(v === null ? undefined : v)}
                 />

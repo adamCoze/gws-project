@@ -139,6 +139,16 @@ async def list_pending_months(
     return {"months": months}
 
 
+@router.get("/work-catalog", response_model=dict)
+async def get_work_catalog_api(
+    department_id: Optional[int] = None,
+    current_user: User = Depends(get_current_user),
+):
+    """考核项目目录（工作项目 → 工作内容 → 公允时间），发起考核时三级联动用"""
+    from services.work_catalog import get_catalog
+    return {"departments": get_catalog(department_id)}
+
+
 @router.get("/check-skip-rule/{work_item_id}", response_model=SkipRuleInfoOut)
 async def check_skip_rule(
     work_item_id: int,
@@ -199,10 +209,19 @@ async def initiate_assessment_api(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """发起考核（可选 body：sponsor_role_index 主办人发起角色选择）"""
+    """发起考核（可选 body：sponsor_role_index 主办人发起角色选择 + 考核项目口径）"""
     role_index = body.sponsor_role_index if body else None
     try:
-        assessment = await initiate_assessment(db, work_item_id, current_user, sponsor_role_index=role_index)
+        assessment = await initiate_assessment(
+            db,
+            work_item_id,
+            current_user,
+            sponsor_role_index=role_index,
+            work_project=body.work_project if body else None,
+            work_content=body.work_content if body else None,
+            fair_time=body.fair_time if body else None,
+            spent_hours=body.spent_hours if body else None,
+        )
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 

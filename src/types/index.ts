@@ -324,8 +324,27 @@ export const OPERATION_ACTION_LABELS: Record<string, string> = {
   cancel: '终止考核',
 };
 
-// 总分档位
-export const SCORE_TIERS = [1, 2.5, 4, 5, 10];
+// 考核项目目录（来源：绩效考核工作「按件、按时」汇总表）
+export interface WorkCatalogContent {
+  content: string;
+  fair_time: string;         // 公允时间原文，如「4小时」/「需根据…判定」
+  fair_hours: number | null; // 可解析的小时数；null = 无固定公允时间，需手填
+  score: string;             // 可得分数（原样文本）
+}
+
+export interface WorkCatalogProject {
+  project: string;           // 工作项目，如「1、招聘人选」
+  contents: WorkCatalogContent[];
+}
+
+export interface WorkCatalogDept {
+  dept_name: string;
+  department_id: number;
+  projects: WorkCatalogProject[];
+}
+
+// 总分档位（0 分＝此项不可得分，仍正常推进，不打回/不取消）
+export const SCORE_TIERS = [0, 1, 2.5, 4, 5, 10];
 
 // 凭证附件
 export interface AssessmentAttachment {

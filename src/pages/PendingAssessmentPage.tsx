@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { Table, Button, Input, Space, Tag, Modal, Typography, message, Tooltip, Select, Spin } from 'antd';
+import { Table, Button, Input, Space, Tag, Modal, Typography, message, Tooltip, Select, Spin, AutoComplete, InputNumber } from 'antd';
 import { PlayCircleOutlined, StopOutlined, MailOutlined, ReloadOutlined, EditOutlined } from '@ant-design/icons';
 import WorkItemEditModal from '../components/WorkItemEditModal';
 import type { WorkItem } from '../types';
 import { workItemApi, userApi } from '../services/api';
 import type { ColumnsType } from 'antd/es/table';
-import type { PendingAssessmentItem, SkipRuleInfo, SponsorRoleOption } from '../types';
+import type { PendingAssessmentItem, SkipRuleInfo, SponsorRoleOption, WorkCatalogDept } from '../types';
 import { ASSESSMENT_STATUS_LABELS, ROLE_LEVEL_LABELS } from '../types';
 import { assessmentApi, departmentApi, districtApi } from '../services/api';
 import { useAuth } from '../components/AuthProvider';
@@ -43,6 +43,12 @@ const PendingAssessmentPage: React.FC = () => {
   const { user } = useAuth();
   const [roleOptions, setRoleOptions] = useState<SponsorRoleOption[]>([]);
   const [selectedRoleIndex, setSelectedRoleIndex] = useState<number | null>(null);
+  // 考核项目口径（2026-12-01）：工作项目 → 工作内容 → 公允时间 → 花费时间
+  const [catalog, setCatalog] = useState<WorkCatalogDept[]>([]);
+  const [projProject, setProjProject] = useState<string>('');
+  const [projContent, setProjContent] = useState<string>('');
+  const [projFairTime, setProjFairTime] = useState<string>('');
+  const [projSpentHours, setProjSpentHours] = useState<number | null>(null);
   const [roleRuleLoading, setRoleRuleLoading] = useState(false);
   const [nameMaps, setNameMaps] = useState<{ dept: Record<number, string>; dist: Record<number, string> }>({ dept: {}, dist: {} });
 
@@ -64,13 +70,23 @@ const PendingAssessmentPage: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  /**
+   * 角色标签：部门角色显示部门名，区域角色（区总）显示区域名。
+   * 注意 deptMap / distMap 的 id 会重号（dept 2=财审/投资部，dist 2=上海），
+   * 不能按「先查部门再查区域」兜底，否则区总会显示成部门名。
+   */
   const buildRoleOptions = (deptMap: Record<number, string>, distMap: Record<number, string>): SponsorRoleOption[] => {
     if (!user) return [];
-    const locName = (id?: number | null) => (id != null ? deptMap[id] || distMap[id] || '' : '');
-    const primaryLabel = [ROLE_LEVEL_LABELS[user.role_level] || `等级${user.role_level}`, locName(user.department_id) || locName(user.district_id)].filter(Boolean).join(' · ');
+    const locLabel = (level?: number | null, deptId?: number | null, distId?: number | null) => {
+      if (level === 4) return distId != null ? distMap[distId] || '' : '';
+      if (deptId != null && deptMap[deptId]) return deptMap[deptId];
+      if (distId != null && distMap[distId]) return distMap[distId];
+      return '';
+    };
+    const primaryLabel = [ROLE_LEVEL_LABELS[user.role_level] || `等级${user.role_level}`, locLabel(user.role_level, user.department_id, user.district_id)].filter(Boolean).join(' · ');
     const options: SponsorRoleOption[] = [{ index: null, label: `${primaryLabel}（主角色）`, level: user.role_level, department_id: user.department_id, district_id: user.district_id }];
     (user.secondary_roles || []).forEach((sr, i) => {
-      const label = [ROLE_LEVEL_LABELS[sr.role_level] || `等级${sr.role_level}`, locName(sr.department_id) || locName(sr.district_id)].filter(Boolean).join(' · ');
+      const label = [ROLE_LEVEL_LABELS[sr.role_level] || `等级${sr.role_level}`, locLabel(sr.role_level, sr.department_id, sr.district_id)].filter(Boolean).join(' · ');
       options.push({ index: i, label, level: sr.role_level, department_id: sr.department_id, district_id: sr.district_id });
     });
     return options;
@@ -129,9 +145,29 @@ const PendingAssessmentPage: React.FC = () => {
     }
   };
 
+  // 当前工作项所属部门的考核项目目录（无匹配时回退全部）
+  const catalogDept = (() => {
+    if (catalog.length === 0) return null;
+    const deptId = initiateTarget?.department_id ?? user?.department_id ?? null;
+    return catalog.find((d) => d.department_id === deptId) || catalog[0];
+  })();
+  const projectOptions = (catalogDept?.projects || []).map((p) => ({ value: p.project, label: p.project }));
+  const currentProject = catalogDept?.projects.find((p) => p.project === projProject) || null;
+  const contentOptions = (currentProject?.contents || []).map((c) => ({ value: c.content, label: c.content }));
+
   const handleInitiateClick = async (item: PendingAssessmentItem) => {
     setInitiateTarget(item);
     setSkipRule(null);
+    // 重置考核项目选择
+    setProjProject('');
+    setProjContent('');
+    setProjFairTime('');
+    setProjSpentHours(null);
+    if (catalog.length === 0) {
+      assessmentApi.workCatalog()
+        .then((res) => setCatalog(res.departments || []))
+        .catch(() => { /* 目录加载失败时仍可手动填写 */ });
+    }
     // 仅主办人本人发起且配置了副角色时，提供发起角色选择
     const selfInitiate = user && item.sponsor_id === user.id;
     const options = selfInitiate ? buildRoleOptions(nameMaps.dept, nameMaps.dist) : [];
@@ -161,11 +197,49 @@ const PendingAssessmentPage: React.FC = () => {
     }
   };
 
+  // 选工作项目 → 清空工作内容/公允时间/花费时间
+  const handleProjectChange = (v: string) => {
+    setProjProject(v);
+    setProjContent('');
+    setProjFairTime('');
+    setProjSpentHours(null);
+  };
+
+  // 选工作内容 → 带出公允时间作为默认花费时间（无公允时间则留空必填）
+  const handleContentChange = (v: string) => {
+    setProjContent(v);
+    const hit = currentProject?.contents.find((c) => c.content === v);
+    if (hit) {
+      setProjFairTime(hit.fair_time || '');
+      setProjSpentHours(hit.fair_hours ?? null);
+    } else {
+      setProjFairTime('');
+      setProjSpentHours(null);
+    }
+  };
+
   const handleInitiateConfirm = async () => {
     if (!initiateTarget) return;
+    if (!projProject.trim()) {
+      message.warning('请先选择这项工作所属的考核项目');
+      return;
+    }
+    if (!projContent.trim()) {
+      message.warning('请选择或填写工作内容');
+      return;
+    }
+    if (projSpentHours === null || projSpentHours === undefined || projSpentHours < 0) {
+      message.warning('请填写花费时间（小时）');
+      return;
+    }
     setInitiating(true);
     try {
-      const res = await assessmentApi.initiate(initiateTarget.work_item_id, selectedRoleIndex);
+      const res = await assessmentApi.initiate(initiateTarget.work_item_id, selectedRoleIndex, {
+        work_project: projProject.trim(),
+        work_content: projContent.trim(),
+        fair_time: projFairTime || undefined,
+        spent_hours: projSpentHours,
+      });
       message.success(res.message || `已发起考核，当前状态：${res.status_text}`);
       setInitiateTarget(null);
       fetchData();
@@ -348,6 +422,57 @@ const PendingAssessmentPage: React.FC = () => {
         <Paragraph>
           确认为工作项 <Text strong>{initiateTarget?.title}</Text> 发起考核？
         </Paragraph>
+
+        <div style={{ marginBottom: 12, padding: 12, background: '#fafafa', borderRadius: 6 }}>
+          <Paragraph style={{ marginBottom: 8 }}>
+            <Text strong>考核项目</Text>
+            <Text type="secondary" style={{ fontSize: 12, marginLeft: 6 }}>
+              按《绩效考核工作「按件、按时」汇总表》填写，选定后自动带出公允时间
+            </Text>
+          </Paragraph>
+          <div style={{ marginBottom: 8 }}>
+            <Text type="secondary" style={{ fontSize: 12 }}>工作项目</Text>
+            <Select
+              style={{ width: '100%', marginTop: 4 }}
+              placeholder="请选择工作项目"
+              showSearch
+              optionFilterProp="label"
+              value={projProject || undefined}
+              onChange={handleProjectChange}
+              options={projectOptions}
+            />
+          </div>
+          <div style={{ marginBottom: 8 }}>
+            <Text type="secondary" style={{ fontSize: 12 }}>工作内容（可从默认选项中选择，也可自行填写）</Text>
+            <AutoComplete
+              style={{ width: '100%', marginTop: 4 }}
+              placeholder={projProject ? '请选择或输入工作内容' : '请先选择工作项目'}
+              value={projContent}
+              onChange={handleContentChange}
+              options={contentOptions}
+              filterOption={(input, option) => (option?.value as string || '').includes(input)}
+              disabled={!projProject}
+            />
+          </div>
+          <div>
+            <Text type="secondary" style={{ fontSize: 12 }}>
+              花费时间（小时）
+              {projFairTime ? `｜公允时间：${projFairTime}，已作为默认值，可修改` : '｜该工作内容无固定公允时间，请手动填写'}
+            </Text>
+            <div style={{ marginTop: 4 }}>
+              <InputNumber
+                style={{ width: 160 }}
+                min={0}
+                step={0.5}
+                precision={1}
+                placeholder="请输入花费时间"
+                value={projSpentHours ?? undefined}
+                onChange={(v) => setProjSpentHours(v === null ? null : Number(v))}
+              />
+              <Text type="secondary" style={{ fontSize: 12, marginLeft: 8 }}>小时</Text>
+            </div>
+          </div>
+        </div>
         {roleOptions.length > 0 && (
           <div style={{ marginBottom: 12 }}>
             <Paragraph style={{ marginBottom: 4 }}>

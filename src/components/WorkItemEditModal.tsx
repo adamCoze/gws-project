@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Modal, Form, Input, Select, message } from 'antd';
-import { workItemApi, departmentApi, userApi } from '../services/api';
-import type { Department, WorkItem, WorkItemStatus as WorkItemStatusType } from '../types';
+import { workItemApi, departmentApi, userApi, districtApi } from '../services/api';
+import type { Department, District, WorkItem, WorkItemStatus as WorkItemStatusType } from '../types';
 import { STATUS_LABELS } from '../types';
 
 const { TextArea } = Input;
@@ -29,6 +29,7 @@ const WorkItemEditModal: React.FC<Props> = ({ open, item, onCancel, onSaved }) =
   const [form] = Form.useForm();
   const [departments, setDepartments] = useState<Department[]>([]);
   const [users, setUsers] = useState<UserBrief[]>([]);
+  const [districts, setDistricts] = useState<District[]>([]);
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
@@ -36,6 +37,7 @@ const WorkItemEditModal: React.FC<Props> = ({ open, item, onCancel, onSaved }) =
     (async () => {
       try { setDepartments(await departmentApi.list()); } catch { /* 忽略 */ }
       try { setUsers(await userApi.listBrief()); } catch { /* 忽略 */ }
+      try { setDistricts(await districtApi.list()); } catch { /* 忽略 */ }
     })();
   }, [open]);
 
@@ -45,6 +47,7 @@ const WorkItemEditModal: React.FC<Props> = ({ open, item, onCancel, onSaved }) =
         form.setFieldsValue({
           ...item,
           department_id: item.department?.id ?? undefined,
+          district_id: item.district?.id ?? undefined,
           sponsor_id: item.sponsor?.id ?? undefined,
           assignee_id: item.assignee?.id ?? undefined,
         });
@@ -99,6 +102,13 @@ const WorkItemEditModal: React.FC<Props> = ({ open, item, onCancel, onSaved }) =
         </Form.Item>
         <Form.Item name="department_id" label="部门">
           <Select allowClear options={departments.map((d) => ({ value: d.id, label: d.name }))} />
+        </Form.Item>
+        <Form.Item
+          name="district_id"
+          label="区域"
+          extra="不选则按负责人/主办人所在区域自动推导"
+        >
+          <Select allowClear options={districts.map((d) => ({ value: d.id, label: d.name }))} />
         </Form.Item>
         <Form.Item name="sponsor_id" label="主办人">
           <Select allowClear showSearch optionFilterProp="label"

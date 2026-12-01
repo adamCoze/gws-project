@@ -560,6 +560,10 @@ async def initiate_assessment(
     work_item_id: int,
     initiator: User,
     sponsor_role_index: Optional[int] = None,
+    work_project: Optional[str] = None,
+    work_content: Optional[str] = None,
+    fair_time: Optional[str] = None,
+    spent_hours: Optional[float] = None,
 ) -> Assessment:
     """发起考核。
 
@@ -706,6 +710,11 @@ async def initiate_assessment(
         skip_district_score=skip_district,
         skip_regulator_score=skip_regulator,
         ai_status="scoring" if ai_triggered else "none",
+        # 考核项目口径（2026-12-01）：发起时必填工作项目/工作内容/花费时间
+        work_project=(work_project or "").strip() or None,
+        work_content=(work_content or "").strip() or None,
+        fair_time=(fair_time or "").strip() or None,
+        spent_hours=spent_hours,
         initiated_at=datetime.utcnow(),
     )
     db.add(assessment)
@@ -718,13 +727,18 @@ async def initiate_assessment(
     if effective_level is not None:
         role_label = ROLE_LEVEL_ZH.get(effective_level, f"等级{effective_level}")
         role_note = f"；发起角色：{role_label}"
+    project_note = ""
+    if assessment.work_project or assessment.work_content:
+        project_note = f"；考核项目：{assessment.work_project or '-'}／{assessment.work_content or '-'}"
+    if assessment.spent_hours is not None:
+        project_note += f"；花费时间：{assessment.spent_hours:g}小时"
     await add_operation_log(
         db,
         assessment_id=assessment.id,
         work_item_id=work_item.id,
         operator_id=initiator.id,
         action="initiate",
-        detail=f"发起考核，初始状态：{initial_status}。跳过规则：{skip_reason or '无'}{no_sponsor_note}{ai_note}{role_note}",
+        detail=f"发起考核，初始状态：{initial_status}。跳过规则：{skip_reason or '无'}{no_sponsor_note}{ai_note}{role_note}{project_note}",
     )
 
     await db.commit()
@@ -1021,12 +1035,14 @@ def _can_user_appeal(assessment: Assessment, user_id: int) -> bool:
 
 
 # 评分分值范围（2026-11-30 起允许手动输入，不再限定 1/2.5/4/5/10 档位）
-SCORE_MIN = 0.5
+# 2026-12-01：下限放开到 0 —— 0 分代表「此项不可得分」，仍正常推进后续层级，
+# 不打回重考、不取消考核，主办人可在异议期提出异议。
+SCORE_MIN = 0.0
 SCORE_MAX = 50.0
 
 
 def validate_score_range(score: float, field: str = "总分") -> Tuple[bool, str]:
-    """校验分值是否在允许范围内（0.5～50，最多两位小数）"""
+    """校验分值是否在允许范围内（0～50，最多两位小数）"""
     if score is None:
         return False, f"{field}不能为空"
     try:
@@ -1041,7 +1057,7 @@ def validate_score_range(score: float, field: str = "总分") -> Tuple[bool, str
 
 
 def validate_score(total_score: float, participants: list) -> Tuple[bool, str]:
-    """校验评分参数：分值范围（0.5～50，支持手动输入）+ 参与人分配和"""
+    """校验评分参数：分值范围（0～50，支持手动输入）+ 参与人分配和"""
     ok, msg = validate_score_range(total_score, "总分")
     if not ok:
         return False, msg

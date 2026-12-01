@@ -362,6 +362,12 @@ class Assessment(Base):
     ai_basis = Column(Text, nullable=True)               # 依据条款（引用手册条目）
     ai_status = Column(String(20), default="none", nullable=False)  # none/scoring/completed/failed
     ai_scored_at = Column(DateTime, nullable=True)       # 评分完成时间
+    # 考核项目口径（2026-12-01）：发起考核时必须说明属于哪类考核项，
+    # 取自《绩效考核工作「按件、按时」汇总表》的 工作项目 / 工作内容 / 公允时间
+    work_project = Column(String(200), nullable=True)   # 工作项目（如「1、招聘人选」）
+    work_content = Column(Text, nullable=True)          # 工作内容（如「人员推荐：…」）
+    fair_time = Column(String(200), nullable=True)      # 公允时间原文（如「4小时」/「需根据…判定」）
+    spent_hours = Column(Float, nullable=True)          # 花费时间（小时，发起人确认/修改）
     no_objection_confirmations = Column(JSON, default=list, nullable=False)  # 已确认无异议的user_id列表
     initiated_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
     completed_at = Column(DateTime, nullable=True)

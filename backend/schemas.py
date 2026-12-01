@@ -691,6 +691,11 @@ class AssessmentDetailOut(BaseModel):
     ai_basis: Optional[str] = None
     ai_status: Optional[str] = None   # none/scoring/completed/failed
     ai_scored_at: Optional[datetime] = None
+    # 考核项目口径（2026-12-01）
+    work_project: Optional[str] = None
+    work_content: Optional[str] = None
+    fair_time: Optional[str] = None
+    spent_hours: Optional[float] = None
     no_objection_confirmations: List[int] = []   # 已确认无异议的user_id列表（旧数据NULL容错转[]）
 
     @field_validator("no_objection_confirmations", mode="before")
@@ -811,6 +816,11 @@ class InitiateAssessmentBody(BaseModel):
       - 写入 assessments.initiator_role_level
     """
     sponsor_role_index: Optional[int] = None
+    # 考核项目口径（2026-12-01）：工作项目 / 工作内容 / 公允时间 / 花费时间
+    work_project: Optional[str] = None
+    work_content: Optional[str] = None
+    fair_time: Optional[str] = None
+    spent_hours: Optional[float] = None
 
 
 # ---- 发起考核响应 ----

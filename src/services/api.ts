@@ -1,5 +1,5 @@
 import axios from 'axios';
-import type { LoginRequest, LoginResponse, WorkItem, Department, District, User, EmailConfig, EmailLog, SystemConfig, StatusChangeLog, PendingAssessmentItem, AssessmentListItem, AssessmentDetail, AssessmentAttachment, NonAssessmentItem, SkipRuleInfo, ScoreSubmitPayload, ErrorBonusItem } from '../types';
+import type { LoginRequest, LoginResponse, WorkItem, Department, District, User, EmailConfig, EmailLog, SystemConfig, StatusChangeLog, PendingAssessmentItem, AssessmentListItem, AssessmentDetail, AssessmentAttachment, NonAssessmentItem, SkipRuleInfo, ScoreSubmitPayload, ErrorBonusItem, WorkCatalogDept } from '../types';
 
 const api = axios.create({
   baseURL: '/api',
@@ -175,10 +175,28 @@ export const assessmentApi = {
     });
     return res as unknown as SkipRuleInfo;
   },
+  // 考核项目目录（工作项目 → 工作内容 → 公允时间）
+  workCatalog: async (departmentId?: number): Promise<{ departments: WorkCatalogDept[] }> => {
+    const res = await api.get('/assessment/work-catalog', {
+      params: departmentId ? { department_id: departmentId } : undefined,
+    });
+    return res as unknown as { departments: WorkCatalogDept[] };
+  },
   // 发起考核（sponsorRoleIndex: 主办人本人发起时选择的发起角色，null/undefined = 主角色）
-  initiate: async (workItemId: number, sponsorRoleIndex?: number | null): Promise<{ assessment_id: number; status: string; status_text: string; message: string }> => {
-    const body = sponsorRoleIndex !== undefined && sponsorRoleIndex !== null ? { sponsor_role_index: sponsorRoleIndex } : undefined;
-    const res = await api.post(`/assessment/initiate/${workItemId}`, body);
+  initiate: async (
+    workItemId: number,
+    sponsorRoleIndex?: number | null,
+    projectInfo?: { work_project?: string; work_content?: string; fair_time?: string; spent_hours?: number },
+  ): Promise<{ assessment_id: number; status: string; status_text: string; message: string }> => {
+    const body: Record<string, unknown> = {};
+    if (sponsorRoleIndex !== undefined && sponsorRoleIndex !== null) body.sponsor_role_index = sponsorRoleIndex;
+    if (projectInfo) {
+      if (projectInfo.work_project) body.work_project = projectInfo.work_project;
+      if (projectInfo.work_content) body.work_content = projectInfo.work_content;
+      if (projectInfo.fair_time) body.fair_time = projectInfo.fair_time;
+      if (projectInfo.spent_hours !== undefined && projectInfo.spent_hours !== null) body.spent_hours = projectInfo.spent_hours;
+    }
+    const res = await api.post(`/assessment/initiate/${workItemId}`, Object.keys(body).length > 0 ? body : undefined);
     return res as unknown as { assessment_id: number; status: string; status_text: string; message: string };
   },
   // 非考核项

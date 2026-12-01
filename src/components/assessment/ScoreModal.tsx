@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Modal, Radio, Input, Button, Select, InputNumber, Space, Typography, Divider, message, Spin, Tag } from 'antd';
-import { PlusOutlined, DeleteOutlined } from '@ant-design/icons';
+import { PlusOutlined, DeleteOutlined, FileProtectOutlined } from '@ant-design/icons';
 import { SCORE_TIERS, SCORE_LEVEL_LABELS } from '../../types';
 import type { AssessmentAttachment, ScoreParticipant, AssessmentDetail, AssessmentScore } from '../../types';
 import { assessmentApi, userApi } from '../../services/api';
@@ -38,6 +38,10 @@ const ScoreModal: React.FC<Props> = ({ open, assessmentId, workItemTitle, levelL
   const [previousScores, setPreviousScores] = useState<AssessmentScore[]>([]);
   const [sponsorName, setSponsorName] = useState<string>('');
   const [aiHint, setAiHint] = useState<{ score: number | null; reason?: string | null; basis?: string | null } | null>(null);
+  // 要求补充凭证（2026-12-01）：当前层评分人可先要求补充，暂不提交评分
+  const [supplementOpen, setSupplementOpen] = useState(false);
+  const [supplementNote, setSupplementNote] = useState('');
+  const [supplementSubmitting, setSupplementSubmitting] = useState(false);
   let keySeed = React.useRef(0);
 
   useEffect(() => {
@@ -48,6 +52,8 @@ const ScoreModal: React.FC<Props> = ({ open, assessmentId, workItemTitle, levelL
       setAttachments([]);
       setPreviousScores([]);
       setSponsorName('');
+      setSupplementOpen(false);
+      setSupplementNote('');
       userApi.listBrief().then(setUserOptions).catch(() => {});
       // 拉取详情获取历史评分记录
       setDetailLoading(true);
@@ -89,8 +95,8 @@ const ScoreModal: React.FC<Props> = ({ open, assessmentId, workItemTitle, levelL
       message.warning('请选择或输入总分');
       return;
     }
-    if (totalScore < 0.5 || totalScore > 50) {
-      message.warning('总分须在 0.5～50 分之间');
+    if (totalScore < 0 || totalScore > 50) {
+      message.warning('总分须在 0～50 分之间');
       return;
     }
     if (hasParticipants) {
@@ -134,6 +140,27 @@ const ScoreModal: React.FC<Props> = ({ open, assessmentId, workItemTitle, levelL
       message.error(e?.response?.data?.detail || '评分提交失败');
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleRequestSupplement = async () => {
+    if (!assessmentId) return;
+    const note = supplementNote.trim();
+    if (!note) {
+      message.warning('请填写需要补充的内容');
+      return;
+    }
+    setSupplementSubmitting(true);
+    try {
+      await assessmentApi.requestSupplement(assessmentId, note);
+      message.success('已要求补充凭证，考核转入「待补充凭证」');
+      setSupplementOpen(false);
+      setSupplementNote('');
+      onSuccess();
+    } catch (e: any) {
+      message.error(e?.response?.data?.detail || '要求补充凭证失败');
+    } finally {
+      setSupplementSubmitting(false);
     }
   };
 
@@ -236,24 +263,32 @@ const ScoreModal: React.FC<Props> = ({ open, assessmentId, workItemTitle, levelL
             onChange={(e) => setTotalScore(e.target.value)}
           >
             {SCORE_TIERS.map((t) => (
-              <Radio.Button key={t} value={t}>{t} 分</Radio.Button>
+              <Radio.Button key={t} value={t}>{t === 0 ? '0 分（不可得分）' : `${t} 分`}</Radio.Button>
             ))}
           </Radio.Group>
           <Space style={{ marginLeft: 12 }} align="center">
             <Text type="secondary" style={{ fontSize: 12 }}>手动输入：</Text>
             <InputNumber
               style={{ width: 110 }}
-              min={0.5}
+              min={0}
               max={50}
               step={0.5}
               precision={2}
-              placeholder="0.5～50"
+              placeholder="0～50"
               value={totalScore}
               onChange={(v) => setTotalScore(v ?? null)}
             />
             <Text type="secondary" style={{ fontSize: 12 }}>分</Text>
           </Space>
         </div>
+
+        {totalScore === 0 && (
+          <div style={{ marginTop: 8, padding: '8px 12px', background: '#fffbe6', border: '1px solid #ffe58f', borderRadius: 4 }}>
+            <Text style={{ fontSize: 12 }}>
+              0 分代表此项不可得分：考核不会打回重考、也不会取消，仍按正常层级继续推进；主办人可在异议期提出异议。
+            </Text>
+          </div>
+        )}
 
         <Divider style={{ margin: '16px 0' }} />
 
@@ -309,7 +344,15 @@ const ScoreModal: React.FC<Props> = ({ open, assessmentId, workItemTitle, levelL
 
         <Divider style={{ margin: '16px 0' }} />
 
-        <Text strong>评分凭证</Text>
+        <Space style={{ width: '100%', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Text strong>评分凭证</Text>
+          <Button icon={<FileProtectOutlined />} onClick={() => setSupplementOpen(true)}>
+            要求补充凭证
+          </Button>
+        </Space>
+        <div style={{ marginTop: 4, fontSize: 12, color: '#999' }}>
+          凭证不足时，可先要求主办人补充；要求后本层评分暂停，考核转入「待补充凭证」，补充完成后再回来评分。
+        </div>
         <div style={{ marginTop: 8 }}>
           {assessmentId && (
             <AttachmentUpload
@@ -321,6 +364,28 @@ const ScoreModal: React.FC<Props> = ({ open, assessmentId, workItemTitle, levelL
           )}
         </div>
       </div>
+
+      <Modal
+        title="要求补充凭证"
+        open={supplementOpen}
+        onCancel={() => setSupplementOpen(false)}
+        onOk={handleRequestSupplement}
+        confirmLoading={supplementSubmitting}
+        okText="提交要求"
+        cancelText="取消"
+        destroyOnClose
+      >
+        <div style={{ marginBottom: 8, fontSize: 12, color: '#666' }}>
+          说明需要补充什么（如缺少会签邮件、缺少交付物截图等）。提交后考核转入「待补充凭证」，由主办人补充后再回到本层评分。
+        </div>
+        <TextArea
+          rows={4}
+          value={supplementNote}
+          onChange={(e) => setSupplementNote(e.target.value)}
+          placeholder="请填写需要补充的内容"
+          maxLength={500}
+        />
+      </Modal>
     </Modal>
   );
 };

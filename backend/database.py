@@ -388,6 +388,21 @@ async def _run_migrations():
                 logger.info("迁移 v16：thread_id 索引已建立")
                 new_version = 16
 
+            # ---- v17: 考核项目口径字段（2026-12-01）----
+            # 发起考核时说明 工作项目 / 工作内容 / 公允时间，并确认 花费时间
+            if current_version < 17:
+                for col_ddl in (
+                    "ALTER TABLE assessments ADD COLUMN work_project VARCHAR(200)",
+                    "ALTER TABLE assessments ADD COLUMN work_content TEXT",
+                    "ALTER TABLE assessments ADD COLUMN fair_time VARCHAR(200)",
+                    "ALTER TABLE assessments ADD COLUMN spent_hours FLOAT",
+                ):
+                    col_name = col_ddl.split("ADD COLUMN ")[1].split()[0]
+                    if not await _column_exists("assessments", col_name):
+                        await session.execute(text(col_ddl))
+                logger.info("迁移 v17：assessments 表新增工作项目/工作内容/公允时间/花费时间 4 字段")
+                new_version = 17
+
             # 更新迁移版本
             if new_version > current_version:
                 if version_config:
