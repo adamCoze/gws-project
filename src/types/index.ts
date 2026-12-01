@@ -464,6 +464,11 @@ export interface AssessmentDetail {
   ai_basis?: string | null;
   ai_status?: string | null;    // none/scoring/completed/failed
   ai_scored_at?: string | null;
+  // 考核项目口径（2026-12-01）
+  work_project?: string | null;
+  work_content?: string | null;
+  fair_time?: string | null;
+  spent_hours?: number | null;
   // 无异议确认相关
   no_objection_confirmations?: number[];  // 已确认无异议的user_id
   no_objection_names?: string[];          // 已确认无异议人员姓名

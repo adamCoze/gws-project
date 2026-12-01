@@ -270,6 +270,24 @@ const AssessmentDetailPage: React.FC = () => {
             </Descriptions.Item>
           )}
         </Descriptions>
+        {(detail.work_project || detail.work_content || detail.spent_hours !== null) && (
+          <div style={{ marginTop: 10, padding: '8px 12px', background: '#fafafa', borderRadius: 6 }}>
+            <Space wrap size={[16, 4]}>
+              <Text type="secondary" style={{ fontSize: 12 }}>
+                考核项目：<Text strong>{detail.work_project || '-'}</Text>
+              </Text>
+              <Text type="secondary" style={{ fontSize: 12 }}>
+                公允时间：{detail.fair_time || '无固定标准'}
+              </Text>
+              <Text type="secondary" style={{ fontSize: 12 }}>
+                花费时间：<Text strong>{detail.spent_hours !== null && detail.spent_hours !== undefined ? `${detail.spent_hours} 小时` : '-'}</Text>
+              </Text>
+            </Space>
+            {detail.work_content && (
+              <div style={{ marginTop: 4, fontSize: 12, color: '#666' }}>工作内容：{detail.work_content}</div>
+            )}
+          </div>
+        )}
         {detail.work_item_content && (
           <Paragraph type="secondary" style={{ marginTop: 8, marginBottom: 0, whiteSpace: 'pre-wrap' }}>
             {detail.work_item_content}
