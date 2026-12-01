@@ -1,0 +1,670 @@
+[
+ {
+  "dept_name": "人事",
+  "department_id": 1,
+  "projects": [
+   {
+    "project": "1、招聘人选",
+    "contents": [
+     {
+      "content": "人员推荐：简历会签通过+面试笔试结果会签通过",
+      "fair_time": "4小时",
+      "fair_hours": 4.0,
+      "score": "5"
+     },
+     {
+      "content": "员工录用：准备合约并签署+入职跟进（资料留档、账户开立）+新人培训（以培训测试结果满分为准。各地人事需准备新员工测试题，四地共四份，每个新员工最多可以测试四次。）",
+      "fair_time": "4小时",
+      "fair_hours": 4.0,
+      "score": "5"
+     }
+    ]
+   },
+   {
+    "project": "2、指错纠错",
+    "contents": [
+     {
+      "content": "指出错误：指出会签中的一处低级错误",
+      "fair_time": "1小时",
+      "fair_hours": 1.0,
+      "score": "1"
+     },
+     {
+      "content": "纠正错误：指错人员对相关错误修改完成",
+      "fair_time": "需根据错误类型，按照2个标准进行判定",
+      "fair_hours": null,
+      "score": "需根据错误类型，按照2个分值进行打分"
+     }
+    ]
+   },
+   {
+    "project": "3、福利产品",
+    "contents": [
+     {
+      "content": "产品上架：查找产品、整理会签信息、采购样品及通过评审，上架展示。",
+      "fair_time": "4小时",
+      "fair_hours": 4.0,
+      "score": "5"
+     },
+     {
+      "content": "奖佣计算：跟进当地人员年度奖佣计算，落实发放申请",
+      "fair_time": "4小时",
+      "fair_hours": 4.0,
+      "score": "5"
+     }
+    ]
+   },
+   {
+    "project": "4、平台监控",
+    "contents": [
+     {
+      "content": "错误报告：发现一件产品信息1处错误，申请替换",
+      "fair_time": "1小时",
+      "fair_hours": 1.0,
+      "score": "1"
+     },
+     {
+      "content": "修改错误：对该件产品的相关信息错误进行修改替换",
+      "fair_time": "1小时",
+      "fair_hours": 1.0,
+      "score": "1"
+     }
+    ]
+   },
+   {
+    "project": "5、自荐工作",
+    "contents": [
+     {
+      "content": "任何不属本部门的绩效考核工作，按对应部门工作耗时、计分标准考核",
+      "fair_time": "需根据工作类型，按照2个标准进行判定",
+      "fair_hours": null,
+      "score": "需根据工作类型，按照2个分值进行评分"
+     }
+    ]
+   },
+   {
+    "project": "6、交办工作",
+    "contents": [
+     {
+      "content": "此处工作事项未知，月底可由员工提供完善的执行凭证，总裁决定最终分值。",
+      "fair_time": "需根据工作类型，按照2个标准进行判定",
+      "fair_hours": null,
+      "score": "需根据工作类型，按照2个分值进行评分"
+     }
+    ]
+   },
+   {
+    "project": "7、组织内训",
+    "contents": [
+     {
+      "content": "内训主题确认、组织内训、内训纪要整理纪录",
+      "fair_time": "4小时",
+      "fair_hours": 4.0,
+      "score": "5"
+     }
+    ]
+   },
+   {
+    "project": "8、绩效考核",
+    "contents": [
+     {
+      "content": "组织员工月度绩效申报、收集异议并整理、跟进最终裁定结果",
+      "fair_time": "4小时",
+      "fair_hours": 4.0,
+      "score": "5"
+     }
+    ]
+   },
+   {
+    "project": "9、合理建议",
+    "contents": [
+     {
+      "content": "编制并通过合理建议方案、完成公布",
+      "fair_time": "4小时",
+      "fair_hours": 4.0,
+      "score": "5"
+     }
+    ]
+   },
+   {
+    "project": "10、企业文化",
+    "contents": [
+     {
+      "content": "员工运动：组织当地员工参与各种运动、落实月度执行",
+      "fair_time": "4小时",
+      "fair_hours": 4.0,
+      "score": "5"
+     },
+     {
+      "content": "文化活动：编制月度企业文化方案，组织并跟进活动，完成活动报告",
+      "fair_time": "4小时",
+      "fair_hours": 4.0,
+      "score": "5"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "dept_name": "行政",
+  "department_id": 3,
+  "projects": [
+   {
+    "project": "1、购买物业",
+    "contents": [
+     {
+      "content": "物色物业：提供一处符合公司要求的物业信息，公司认可为可投资物业",
+      "fair_time": "4小时",
+      "fair_hours": 4.0,
+      "score": "5"
+     },
+     {
+      "content": "物业购买：跟进相关可投资物业的购置程序。",
+      "fair_time": "4小时",
+      "fair_hours": 4.0,
+      "score": "5"
+     },
+     {
+      "content": "资产租售：跟进并完成1件资产（车、船、物业等）的租售。",
+      "fair_time": "4小时",
+      "fair_hours": 4.0,
+      "score": "5"
+     },
+     {
+      "content": "租金催收：跟进1件资产的逾期租金催收，每次1分，可以每周一次。",
+      "fair_time": "1小时",
+      "fair_hours": 1.0,
+      "score": "1"
+     }
+    ]
+   },
+   {
+    "project": "2、采购资产",
+    "contents": [
+     {
+      "content": "提交常規的千元以上资产采购方案，落实货比、采购",
+      "fair_time": "1小时",
+      "fair_hours": 1.0,
+      "score": "1"
+     },
+     {
+      "content": "采购方案：根据市场更新，对原有资产采购方案中的选项，进行优化，完成年度采购方案更新。",
+      "fair_time": "4小时",
+      "fair_hours": 4.0,
+      "score": "5"
+     }
+    ]
+   },
+   {
+    "project": "3、物业管理",
+    "contents": [
+     {
+      "content": "建筑异常：跟进房屋建筑异常报告，提供维修方案，并落实维修，超过4小时。",
+      "fair_time": "4小时",
+      "fair_hours": 4.0,
+      "score": "5"
+     },
+     {
+      "content": "物业装修：为一处住宅装修物色装修方案，并跟进整月维修。",
+      "fair_time": "4小时",
+      "fair_hours": 4.0,
+      "score": "5"
+     },
+     {
+      "content": "设施异常：跟进当月房屋设施异常报告，提供维修方案，并落实工人维修。",
+      "fair_time": "4小时",
+      "fair_hours": 4.0,
+      "score": "5"
+     },
+     {
+      "content": "环境卫生：跟进所在區域环境卫生管理，维持公司整洁卫生，每週提交所在区域办公环境情况。",
+      "fair_time": "1小时",
+      "fair_hours": 1.0,
+      "score": "1"
+     },
+     {
+      "content": "信件管理：跟进月度各部门信件分发签收、寄出登记，月底会签月度汇总报告。",
+      "fair_time": "4小时",
+      "fair_hours": 4.0,
+      "score": "5"
+     },
+     {
+      "content": "来访接待：跟进月度客人接待、信息接待，月底会签月度汇总报告。",
+      "fair_time": "4小时",
+      "fair_hours": 4.0,
+      "score": "5"
+     }
+    ]
+   },
+   {
+    "project": "4、资产管理",
+    "contents": [
+     {
+      "content": "车船管理",
+      "fair_time": "1小时",
+      "fair_hours": 1.0,
+      "score": "1"
+     },
+     {
+      "content": "绿植维护：跟进公司绿植养护，并进行一次养护活动，如浇水、施肥、移位光照等，如有非常规性养护方案，需提前会签。（每月可做4-5次。）",
+      "fair_time": "1小时",
+      "fair_hours": 1.0,
+      "score": "1"
+     },
+     {
+      "content": "消防维护：跟进公司消防运行，及时提出消防设备维修方案/消防安全增进方案，跟进完成执行。",
+      "fair_time": "1小时",
+      "fair_hours": 1.0,
+      "score": "1"
+     },
+     {
+      "content": "水电维护：跟进1次员工饮用水订购/续订/净化设备维护等。（跟进月度水电运行，一切正常则不费时）",
+      "fair_time": "1小时",
+      "fair_hours": 1.0,
+      "score": "1"
+     },
+     {
+      "content": "设备维护：完成1次小型设备（如灯具、空调、网络、电话、监控）维护。",
+      "fair_time": "1小时",
+      "fair_hours": 1.0,
+      "score": "1"
+     }
+    ]
+   },
+   {
+    "project": "5、自荐工作",
+    "contents": [
+     {
+      "content": "任何不属本部门的工作，按对应部门工作耗时、计分标准来考核",
+      "fair_time": "需根据工作类型，按照2个标准进行判定",
+      "fair_hours": null,
+      "score": "需根据工作类型，按照2个分值进行评分"
+     }
+    ]
+   },
+   {
+    "project": "6、交办工作",
+    "contents": [
+     {
+      "content": "此处工作事项未知，月底可由员工提供完善的执行凭证，总裁决定最终分值。",
+      "fair_time": "需根据工作类型，按照2个标准进行判定",
+      "fair_hours": null,
+      "score": "需根据工作类型，按照2个分值进行评分"
+     }
+    ]
+   },
+   {
+    "project": "7、费用报销",
+    "contents": [
+     {
+      "content": "月初处理所有的月度账单，安排支票申请，确认缴付完成。",
+      "fair_time": "4小时",
+      "fair_hours": 4.0,
+      "score": "5"
+     }
+    ]
+   },
+   {
+    "project": "8、社会责任",
+    "contents": [
+     {
+      "content": "编制当月社会责任方案，组织并准备活动，完成活动报告。",
+      "fair_time": "4小时",
+      "fair_hours": 4.0,
+      "score": "5"
+     }
+    ]
+   },
+   {
+    "project": "9、合理建议",
+    "contents": [
+     {
+      "content": "编制并通过合理建议方案、完成公布。",
+      "fair_time": "4小时",
+      "fair_hours": 4.0,
+      "score": "5"
+     }
+    ]
+   },
+   {
+    "project": "10、资产盘点",
+    "contents": [
+     {
+      "content": "跟进并及时记录每周资产出入库变动，包括展架整理，完成1次资产变动报告会签及复核通过。",
+      "fair_time": "1小时",
+      "fair_hours": 1.0,
+      "score": "1"
+     },
+     {
+      "content": "库存处理：监控1件库存样品的保质使用期，提出处置临期产品的建议并安排各地处置。",
+      "fair_time": "1小时",
+      "fair_hours": 1.0,
+      "score": "1"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "dept_name": "财审",
+  "department_id": 2,
+  "projects": [
+   {
+    "project": "1、贷款额度",
+    "contents": [
+     {
+      "content": "融通资金：物色融资渠道，以供后续各类投资/业务使用，公司认可后，配合处理所需资料并会签。",
+      "fair_time": "4小时",
+      "fair_hours": 4.0,
+      "score": "5"
+     },
+     {
+      "content": "落实贷款：递交资料并向银行申请，及跟进后续贷款所涉及的相关事宜。",
+      "fair_time": "4小时",
+      "fair_hours": 4.0,
+      "score": "5"
+     }
+    ]
+   },
+   {
+    "project": "2、理财贸易",
+    "contents": [
+     {
+      "content": "理财建议：就闲置资金推荐合适的理财产品，公司认可后，配合处理所需资料并会签。",
+      "fair_time": "4小时",
+      "fair_hours": 4.0,
+      "score": "5"
+     },
+     {
+      "content": "购买理财：递交资料并向银行申请，跟进后续购买所涉及的相关事宜。",
+      "fair_time": "4小时",
+      "fair_hours": 4.0,
+      "score": "5"
+     },
+     {
+      "content": "贸易往来：贸易合约跟进，完成账务收回，需4小时。",
+      "fair_time": "4小时",
+      "fair_hours": 4.0,
+      "score": "5"
+     }
+    ]
+   },
+   {
+    "project": "3、财务报表",
+    "contents": [
+     {
+      "content": "财报编制：录入每家公司的帐务数据与凭证、编制核对月度报表。",
+      "fair_time": "4小时",
+      "fair_hours": 4.0,
+      "score": "5"
+     },
+     {
+      "content": "月度纳税：于线上税务系统完成一家公司的月度纳税申报。",
+      "fair_time": "1小时",
+      "fair_hours": 1.0,
+      "score": "1"
+     },
+     {
+      "content": "年度审计/年度纳税：跟进落实一家公司的年度审计/纳税",
+      "fair_time": "4小时",
+      "fair_hours": 4.0,
+      "score": "5"
+     },
+     {
+      "content": "偶发审查：配合偶发性财务审查、税务审查，准备资料，完成会签并提交",
+      "fair_time": "4小时",
+      "fair_hours": 4.0,
+      "score": "5"
+     }
+    ]
+   },
+   {
+    "project": "4、帐户监控",
+    "contents": [
+     {
+      "content": "账户异常：处理一个账户关闭/账户冻结/支付交易异常/活化余额不足情况，确保账户恢复正常/永久注销，不设上限。（区分网络办理与现场办理，如需前往银行交涉办理，可以在「自荐工作」申报）",
+      "fair_time": "1小时",
+      "fair_hours": 1.0,
+      "score": "1"
+     },
+     {
+      "content": "应收应付：提出清理往来建议，会签通过并执行完成。（如遇「历史资料问题查证核对」等较为复杂的账务处理，则视为在「自荐工作」中申报的项目。）",
+      "fair_time": "1小时",
+      "fair_hours": 1.0,
+      "score": "1"
+     },
+     {
+      "content": "银行周报：提交1次银行周报",
+      "fair_time": "1小时",
+      "fair_hours": 1.0,
+      "score": "1"
+     }
+    ]
+   },
+   {
+    "project": "5、自荐工作",
+    "contents": [
+     {
+      "content": "任何不属本部门的绩效考核工作，按对应部门工作耗时、计分标准考核。",
+      "fair_time": "需根据工作类型，按照2个标准进行判定",
+      "fair_hours": null,
+      "score": "需根据工作类型，按照2个分值进行评分"
+     }
+    ]
+   },
+   {
+    "project": "6、交办工作",
+    "contents": [
+     {
+      "content": "此处工作事项未知，月底可由员工提供完善的执行凭证，总裁决定最终分值。",
+      "fair_time": "需根据工作类型，按照2个标准进行判定",
+      "fair_hours": null,
+      "score": "需根据工作类型，按照2个分值进行评分"
+     }
+    ]
+   },
+   {
+    "project": "7、报销费用",
+    "contents": [
+     {
+      "content": "处理月度费用，完成支付，需4小时以上。",
+      "fair_time": "4小时",
+      "fair_hours": 4.0,
+      "score": "5"
+     }
+    ]
+   },
+   {
+    "project": "8、社保福利",
+    "contents": [
+     {
+      "content": "根据通过之本月薪资发放文件，申请月度社保/mpf缴纳金额，完成支付。",
+      "fair_time": "1小时",
+      "fair_hours": 1.0,
+      "score": "1"
+     }
+    ]
+   },
+   {
+    "project": "9、内控建议",
+    "contents": [
+     {
+      "content": "编制并通过合理建议方案、完成公布/执行。",
+      "fair_time": "4小时",
+      "fair_hours": 4.0,
+      "score": "5"
+     }
+    ]
+   },
+   {
+    "project": "10、资产盘点",
+    "contents": [
+     {
+      "content": "跟进并及时记录月度资产出入库变动，完成跟进报告会签及复核通过。",
+      "fair_time": "4小时",
+      "fair_hours": 4.0,
+      "score": "5"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "dept_name": "法务",
+  "department_id": 4,
+  "projects": [
+   {
+    "project": "1、大事发布",
+    "contents": [
+     {
+      "content": "新闻报道：起草一篇新闻稿，完成外部媒体发布。",
+      "fair_time": "4小时",
+      "fair_hours": 4.0,
+      "score": "5"
+     },
+     {
+      "content": "证券变动月报/資產淨值公告：按时完成当月证券变动月报表/上市資產淨值公告，于公司官网发布及上传联交所网站",
+      "fair_time": "1小时",
+      "fair_hours": 1.0,
+      "score": "1"
+     },
+     {
+      "content": "各类公告：起草一份公告，完成发布。",
+      "fair_time": "4小时",
+      "fair_hours": 4.0,
+      "score": "5"
+     }
+    ]
+   },
+   {
+    "project": "2、合同文件",
+    "contents": [
+     {
+      "content": "文件起草：起草一份法律文件函，完成会签并签署盖章、对外发出。",
+      "fair_time": "4小时",
+      "fair_hours": 4.0,
+      "score": "5"
+     },
+     {
+      "content": "文件审核：审查外部法律文件，发现1处错误并提出修改建议，获公司认可。",
+      "fair_time": "1小时",
+      "fair_hours": 1.0,
+      "score": "1"
+     },
+     {
+      "content": "文件翻译：翻译每千字英文法律文件。",
+      "fair_time": "1小时",
+      "fair_hours": 1.0,
+      "score": "1"
+     },
+     {
+      "content": "印章管理：管理並記錄各部門文件用印情況，完成週報。",
+      "fair_time": "1小时",
+      "fair_hours": 1.0,
+      "score": "1"
+     }
+    ]
+   },
+   {
+    "project": "3、维权行动",
+    "contents": [
+     {
+      "content": "公司维权：会签维权方向，并做出一个维权动作。",
+      "fair_time": "4小时",
+      "fair_hours": 4.0,
+      "score": "5"
+     },
+     {
+      "content": "尽职调查：对合作伙伴、投资对象等相关资料进行调查，列明风险、形成报告并提交，会签完成。",
+      "fair_time": "4小时",
+      "fair_hours": 4.0,
+      "score": "5"
+     },
+     {
+      "content": "合同履行：梳理當地公司合同履行情況並進行相關風險提示，完成週報",
+      "fair_time": "1小时",
+      "fair_hours": 1.0,
+      "score": "1"
+     }
+    ]
+   },
+   {
+    "project": "4、政策研究",
+    "contents": [
+     {
+      "content": "寻找符合申请条件的利好政策，准备申请资料，会签通过，提交并完成申请。",
+      "fair_time": "4小时",
+      "fair_hours": 4.0,
+      "score": "5"
+     }
+    ]
+   },
+   {
+    "project": "5、自荐工作",
+    "contents": [
+     {
+      "content": "任何不属本部门的绩效考核工作，按对应部门工作耗时、计分标准来考核",
+      "fair_time": "需根据工作类型，按照2个标准进行判定",
+      "fair_hours": null,
+      "score": "需根据工作类型，按照2个分值进行评分"
+     }
+    ]
+   },
+   {
+    "project": "6、交办工作",
+    "contents": [
+     {
+      "content": "此处工作事项未知，月底可由员工提供完善的执行凭证，总裁决定最终分值。",
+      "fair_time": "需根据工作类型，按照2个标准进行判定",
+      "fair_hours": null,
+      "score": "需根据工作类型，按照2个分值进行评分"
+     }
+    ]
+   },
+   {
+    "project": "7、平台监控",
+    "contents": [
+     {
+      "content": "监控媒体内容合规性或对网站提出一处更新方案，会签并完成修改。",
+      "fair_time": "4小时",
+      "fair_hours": 4.0,
+      "score": "5"
+     }
+    ]
+   },
+   {
+    "project": "8、文件整理",
+    "contents": [
+     {
+      "content": "每完成5份历史文件整理及夹扫描电子化，对扫描之文件提出处理方案（保留/弃置/命名/归档等）并通过，完成电子归档。",
+      "fair_time": "1小时",
+      "fair_hours": 1.0,
+      "score": "1"
+     }
+    ]
+   },
+   {
+    "project": "9、合理建议",
+    "contents": [
+     {
+      "content": "编制并通过合理建议方案、完成公布。",
+      "fair_time": "4小时",
+      "fair_hours": 4.0,
+      "score": "5"
+     }
+    ]
+   },
+   {
+    "project": "10、资产盘点",
+    "contents": [
+     {
+      "content": "跟进法务部月度智慧财产登记情况及各类资产变动、实时更新，于月底完成资产盘点报告会签。",
+      "fair_time": "1小时",
+      "fair_hours": 1.0,
+      "score": "1"
+     }
+    ]
+   }
+  ]
+ }
+]

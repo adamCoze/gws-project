@@ -16,8 +16,9 @@ import os
 from functools import lru_cache
 from typing import List, Optional
 
+# 注意：backend/data/ 在 .gitignore 里（存数据库），目录文件必须放 services/data/
 _CATALOG_PATH = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+    os.path.dirname(os.path.abspath(__file__)),
     "data",
     "work_catalog.json",
 )
